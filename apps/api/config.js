@@ -1,55 +1,56 @@
-import "dotenv/config";
+// apps/api/config.js
+import dotenv from "dotenv";
+import path from "path";
+import { fileURLToPath } from "url";
 
-if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
-  throw new Error("Missing GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET env vars");
-}
+// Explicitly load the ROOT .env (../../.env from apps/api)
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+dotenv.config({ path: path.resolve(__dirname, "../../.env") });
 
-// Конфигурация Google OAuth
-const GOOGLE_CONFIG = {
-  clientId: process.env.GOOGLE_CLIENT_ID,
-  clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-  scopes: [
-    "https://www.googleapis.com/auth/drive.readonly",
-    "https://www.googleapis.com/auth/spreadsheets",
-  ],
-};
-
-// Поддерживаемые redirect URI для надежности
-const SUPPORTED_REDIRECT_URIS = [
-  "https://01a5f5c74ddd.ngrok-free.app/api/google/oauth/callback",
-  "https://crm-akcent.web.app/api/google/oauth/callback",
-  "http://localhost:4000/api/google/oauth/callback",
+// --- Google OAuth config (exports) ---
+export const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
+export const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
+export const GOOGLE_SCOPES = [
+  "https://www.googleapis.com/auth/drive.readonly",
+  "https://www.googleapis.com/auth/spreadsheets",
 ];
 
-// Функция для получения актуального redirect URI
-function getCurrentRedirectUri() {
-  // Приоритет: текущий ngrok URL из переменной окружения
-  const currentNgrokUrl =
-    process.env.NGROK_URL || "https://01a5f5c74ddd.ngrok-free.app";
-  return `${currentNgrokUrl}/api/google/oauth/callback`;
+// Supported redirect URIs
+export const SUPPORTED_REDIRECT_URIS = [
+  "http://localhost:4000/api/google/oauth/callback",
+  "https://crm-akcent.web.app/api/google/oauth/callback",
+  // ngrok base is optional; getCurrentRedirectUri() handles it dynamically
+];
+
+// Current redirect (prefers NGROK_URL, else explicit env, else localhost)
+export function getCurrentRedirectUri() {
+  const ngrok = process.env.NGROK_URL; // e.g. https://xxxx.ngrok-free.app
+  if (ngrok) return `${ngrok}/api/google/oauth/callback`;
+  if (process.env.GOOGLE_OAUTH_REDIRECT)
+    return process.env.GOOGLE_OAUTH_REDIRECT;
+  return "http://localhost:4000/api/google/oauth/callback";
 }
 
-// Функция для создания OAuth клиента с текущим redirect URI
-function createOAuthClient(google) {
+// Create OAuth2 client
+export function createOAuthClient(google) {
   const redirectUri = getCurrentRedirectUri();
-  console.log(`🔐 Создаю OAuth клиент с redirect URI: ${redirectUri}`);
-
+  console.log(`🔐 OAuth redirect URI: ${redirectUri}`);
   return new google.auth.OAuth2(
-    GOOGLE_CONFIG.clientId,
-    GOOGLE_CONFIG.clientSecret,
+    GOOGLE_CLIENT_ID,
+    GOOGLE_CLIENT_SECRET,
     redirectUri
   );
 }
 
-// Функция для валидации redirect URI
-function isValidRedirectUri(uri) {
-  return SUPPORTED_REDIRECT_URIS.includes(uri);
+// Validate redirect
+export function isValidRedirectUri(uri) {
+  return (
+    SUPPORTED_REDIRECT_URIS.includes(uri) || uri === getCurrentRedirectUri()
+  );
 }
 
-module.exports = {
-  GOOGLE_CONFIG,
-  SUPPORTED_REDIRECT_URIS,
-  getCurrentRedirectUri,
-  createOAuthClient,
-  isValidRedirectUri,
-};
+// Safety check in dev
+if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
+  console.warn("⚠️ Missing GOOGLE_CLIENT_ID or GOOGLE_CLIENT_SECRET in .env");
+}

@@ -1,0 +1,36 @@
+{
+  "name": "crm-system",
+  "version": "1.0.0",
+  "description": "Современная CRM система с WebRTC телефонией и Google Sheets интеграцией",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter web build",
+    "start": "pnpm --filter web start",
+    "lint": "pnpm --filter web lint",
+    "firebase:build": "pnpm --filter web build",
+    "firebase:deploy": "pnpm firebase:build && firebase deploy --only hosting",
+    "firebase:serve": "firebase serve --only hosting"
+  },
+  "keywords": [
+    "crm",
+    "webrtc",
+    "telephony",
+    "google-sheets",
+    "nextjs",
+    "nestjs",
+    "typescript",
+    "tailwind",
+    "docker"
+  ],
+  "author": "CRM Team",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0"
+  }
+}

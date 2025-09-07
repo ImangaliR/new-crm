@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Тест Google OAuth</title>
+    <meta charset="utf-8">
+</head>
+<body>
+    <h1>Тест Google OAuth</h1>
+    
+    <div id="status">Статус: Проверяем...</div>
+    
+    <button onclick="testOAuth()">Тест Google OAuth</button>
+    
+    <div id="result"></div>
+    
+    <script>
+        async function testOAuth() {
+            const statusDiv = document.getElementById('status');
+            const resultDiv = document.getElementById('result');
+            
+            try {
+                statusDiv.textContent = 'Статус: Тестируем API...';
+                
+                // Тест 1: Проверка API
+                const healthResponse = await fetch('https://9440c2dd193e.ngrok-free.app/api/health');
+                const healthData = await healthResponse.json();
+                
+                if (healthData.status === 'ok') {
+                    statusDiv.textContent = 'Статус: API работает ✅';
+                } else {
+                    throw new Error('API не отвечает');
+                }
+                
+                // Тест 2: Проверка Google OAuth
+                statusDiv.textContent = 'Статус: Проверяем Google OAuth...';
+                
+                const oauthResponse = await fetch('https://9440c2dd193e.ngrok-free.app/api/google/debug');
+                const oauthData = await oauthResponse.json();
+                
+                if (oauthData.message.includes('✅')) {
+                    statusDiv.textContent = 'Статус: Google OAuth работает ✅';
+                    
+                    // Тест 3: Генерация OAuth URL
+                    statusDiv.textContent = 'Статус: Генерируем OAuth URL...';
+                    
+                    const urlResponse = await fetch(`https://9440c2dd193e.ngrok-free.app/api/google/oauth/url?userId=test123`);
+                    const urlData = await urlResponse.json();
+                    
+                    if (urlData.url) {
+                        statusDiv.textContent = 'Статус: OAuth URL сгенерирован ✅';
+                        resultDiv.innerHTML = `
+                            <h3>Результат теста:</h3>
+                            <p><strong>API:</strong> ✅ Работает</p>
+                            <p><strong>Google OAuth:</strong> ✅ Работает</p>
+                            <p><strong>OAuth URL:</strong> ✅ Сгенерирован</p>
+                            <p><strong>Redirect URI:</strong> ${oauthData.currentRedirect}</p>
+                            <p><strong>OAuth URL:</strong> <a href="${urlData.url}" target="_blank">Нажмите для авторизации</a></p>
+                        `;
+                    } else {
+                        throw new Error('Не удалось сгенерировать OAuth URL');
+                    }
+                } else {
+                    throw new Error('Google OAuth не работает');
+                }
+                
+            } catch (error) {
+                statusDiv.textContent = `Статус: Ошибка ❌`;
+                resultDiv.innerHTML = `
+                    <h3>Ошибка:</h3>
+                    <p><strong>Сообщение:</strong> ${error.message}</p>
+                    <p><strong>Детали:</strong> Проверьте консоль браузера</p>
+                `;
+                console.error('Ошибка теста:', error);
+            }
+        }
+        
+        // Автоматический тест при загрузке
+        window.onload = testOAuth;
+    </script>
+</body>
+</html>

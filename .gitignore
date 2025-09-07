@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+.out/
+.next/
+build/
+coverage/
+.turbo/
+
+# Firebase
+.firebase/
+firebase-debug.log
+out/
+apps/**/out/
+
+# Environment variables
+.env
+.env.*
+!.env.example   # keep example
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Editor folders
+.vscode/
+.idea/
+
+# Docker
+*.pid
+*.seed
+*.pid.lock
+
+# Temporary
+*.zip
+*.tar
+*.gz
+*.tmp
